@@ -1,0 +1,33 @@
+{
+  "id": "burnhub",
+  "title": "🔥 BurnHub",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "description": "Центральный хаб в стиле Stream Deck: сетка плиток для быстрого доступа к кастомным модулям. Модули регистрируют свои плитки через Hooks.callAll(\"hubRegisterTile\", {...}) — хаб ничего не хардкодит.",
+  "authors": [
+    {
+      "name": "Vyazn & Claude"
+    }
+  ],
+  "esmodules": [
+    "scripts/hub.js"
+  ],
+  "styles": [
+    "styles/hub.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+/* BurnHub — тёмная тема, консистентная с UI Foundry v13+ */
+
+/* ------------------------- Иконка модуля (SVG-плитка) -------------------- */
+/* Класс вешается вместо Font Awesome. В v13/v14 Scene Controls кладут его на
+   сам <button class="control ui-control tool icon ...">, а ядро задаёт фон
+   кнопки шорткатом `background:` (в т.ч. на :hover) — поэтому наши правила
+   должны бить те же селекторы по специфичности и задавать только
+   background-image, не трогая цвет фона кнопки. */
+
+button.burnhub-control-icon,
+button.burnhub-control-icon:hover,
+button.burnhub-control-icon:focus,
+button.burnhub-control-icon[aria-pressed="true"] {
+  background-image: url("../icons/burnhub.svg");
+  background-size: 72% 72%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Заголовок окна AppV2 — там класс на <i> */
+i.burnhub-control-icon {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  background: url("../icons/burnhub.svg") center / contain no-repeat;
+}
+
+.burnhub .window-content {
+  padding: 0;
+  background: var(--color-cool-5, #1b1d24);
+  color: var(--color-text-primary, #c9c7c0);
+}
+
+.burnhub-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* ------------------------------- Сетка ---------------------------------- */
+
+.burnhub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.burnhub-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1;
+  padding: 8px;
+  border: 1px solid var(--color-cool-4, #3a3d47);
+  border-radius: 8px;
+  background: var(--color-cool-5-50, rgba(40, 43, 52, 0.6));
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.burnhub-tile:hover {
+  border-color: var(--color-warm-2, #d9946c);
+  background: var(--color-cool-4, #2f3340);
+  box-shadow: 0 0 8px var(--color-shadow-primary, rgba(217, 148, 108, 0.35));
+  transform: translateY(-1px);
+}
+
+.burnhub-tile:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.burnhub-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border: none;
+  pointer-events: none;
+  /* белые core-иконки (icons/svg) видны на тёмном фоне как есть */
+}
+
+.burnhub-icon-font {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  color: var(--color-text-primary, #c9c7c0);
+}
+
+.burnhub-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-size-12, 12px);
+  line-height: 1.2;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Кнопка «скрыть» — появляется при наведении на плитку */
+
+.burnhub-hide {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--color-text-secondary, #999);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.burnhub-tile:hover .burnhub-hide {
+  display: flex;
+}
+
+.burnhub-hide:hover {
+  color: var(--color-warm-1, #ee9b3a);
+  box-shadow: none;
+}
+
+/* --------------------------- Drag & Drop -------------------------------- */
+
+.burnhub-tile.burnhub-dragging {
+  opacity: 0.4;
+}
+
+.burnhub-tile.burnhub-drop-target {
+  border-color: var(--color-warm-1, #ee9b3a);
+  border-style: dashed;
+}
+
+/* --------------------------- Пустое состояние --------------------------- */
+
+.burnhub-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 16px;
+  color: var(--color-text-secondary, #7a7971);
+  text-align: center;
+}
+
+.burnhub-empty i {
+  font-size: 32px;
+  opacity: 0.5;
+}
+
+/* --------------------------- Скрытые плитки ----------------------------- */
+
+.burnhub-hidden {
+  border-top: 1px solid var(--color-cool-4, #3a3d47);
+  padding-top: 6px;
+  font-size: var(--font-size-12, 12px);
+}
+
+.burnhub-hidden summary {
+  cursor: pointer;
+  color: var(--color-text-secondary, #7a7971);
+}
+
+.burnhub-hidden ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.burnhub-hidden li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  opacity: 0.7;
+}
+
+.burnhub-hidden li:hover {
+  opacity: 1;
+  background: var(--color-cool-4, #2f3340);
+}
+
+.burnhub-hidden li img,
+.burnhub-hidden li > i {
+  width: 18px;
+  height: 18px;
+  border: none;
+  font-size: 14px;
+  text-align: center;
+}
+
+.burnhub-hidden li span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.burnhub-hidden li button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary, #999);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.burnhub-hidden li button:hover {
+  color: var(--color-warm-1, #ee9b3a);
+  box-shadow: none;
+}

@@ -1,0 +1,8 @@
+{
+  "burnhub.Controls.Open": "Open BurnHub",
+  "burnhub.App.Title": "BurnHub",
+  "burnhub.App.Empty": "No tiles yet. Modules register them via the \"hubRegisterTile\" hook — or enable demo tiles in BurnHub settings.",
+  "burnhub.App.Hidden": "Hidden tiles",
+  "burnhub.Settings.Demo.Name": "Demo tiles",
+  "burnhub.Settings.Demo.Hint": "Show demonstration tiles (d20 roll, pause, etc.) until real modules register. Changing this setting reloads the page."
+}
