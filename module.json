@@ -1,7 +1,7 @@
 {
   "id": "burnhub",
   "title": "🔥 BurnHub",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14"

@@ -166,8 +166,11 @@ Hooks.on("getSceneControlButtons", (controls) => {
     button: true,
     visible: true,
     order: n++,
-    onChange: () => BurnHubApp.open(),
-    onClick: () => BurnHubApp.open()
+    // ТОЛЬКО onChange: в v13/v14 задание и onChange, и onClick заставляет
+    // Foundry дёрнуть колбэк ДВАЖДЫ за клик (onClick — deprecated-шим). Для
+    // окон это безвредно, но плитки-тумблеры (comic-sounds) от двойного
+    // вызова открывались и тут же закрывались.
+    onChange: () => BurnHubApp.open()
   };
 
   for (const tile of getVisibleTilesSorted()) {
@@ -189,8 +192,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
       button: true,
       visible: true,
       order: n++,
-      onChange: run,
-      onClick: run
+      onChange: run // только onChange — иначе двойной вызов за клик (см. выше)
     };
   }
 
