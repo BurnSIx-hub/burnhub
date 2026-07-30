@@ -33,6 +33,28 @@ Hooks.callAll("hubRegisterTile", {
 - **Тестовые плитки** (d20, пауза, уведомление, темнота сцены) — включены по
   умолчанию, выключаются в настройках модуля.
 
+## Установка
+
+В Foundry: *Add-on Modules → Install Module →* поле **Manifest URL**:
+
+```
+https://github.com/BurnSIx-hub/burnhub/releases/latest/download/module.json
+```
+
+Такая установка даёт автообновление при следующих релизах.
+
+Вручную: скачать `module.zip` из
+[последнего релиза](https://github.com/BurnSIx-hub/burnhub/releases/latest)
+и распаковать в `Data/modules/burnhub`.
+
+Хаб самодостаточен и ничего не требует. Модули
+[🔥 Gambling](https://github.com/BurnSIx-hub/burn-gambling) и
+[🔥 Cinema](https://github.com/BurnSIx-hub/burn-cinema), наоборот, требуют его.
+
+## Лицензия
+
+MIT, см. [LICENSE](LICENSE).
+
 ## Файлы
 
 - `scripts/hub.js` — реестр плиток, хук `hubRegisterTile`, настройки, кнопка в Scene Controls
