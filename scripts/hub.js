@@ -8,8 +8,13 @@
  *     title:    "Название",          // подпись под иконкой
  *     icon:     "icons/svg/....svg", // путь к картинке ИЛИ класс Font Awesome ("fa-solid fa-music")
  *     onClick:  () => { ... },       // обязательно, колбэк по клику
- *     order:    0                    // опционально, базовая сортировка (меньше = раньше)
+ *     order:    0,                   // опционально, базовая сортировка (меньше = раньше)
+ *     gmOnly:   false,               // опционально, плитка только для ГМ
+ *     color:    "#2fb7c4",           // опционально, цвет значка плитки
+ *     group:    "cinema"             // опционально, раздел окна (плитки одного раздела идут вместе)
  *   });
+ *
+ * Плитки cinema-* и gambling-* попадают в свои разделы сами, по началу moduleId.
  *
  * Если BurnHub не установлен/не активен — Hooks.callAll просто уходит в никуда,
  * модули от хаба НЕ зависят.
@@ -22,9 +27,27 @@ export const MODULE_ID = "burnhub";
 /** Настройки (все per-user, scope "client") */
 export const SETTING_ORDER = "tileOrder";    // string[] — порядок moduleId, заданный пользователем
 export const SETTING_HIDDEN = "hiddenTiles"; // string[] — скрытые moduleId
-const SETTING_DEMO = "demoTiles";            // boolean — показывать тестовые плитки
 
 const DEFAULT_ICON = "icons/svg/dice-target.svg";
+const DEFAULT_COLOR = "#8f8aa0";
+
+/** Известные разделы: ключ — начало moduleId до первого «-» или поле group */
+export const GROUPS = {
+  cinema: { title: "Cinema", color: "#c9a227" },
+  gambling: { title: "Gambling", color: "#3fae5a" }
+};
+
+/** Цвета плиток, которые не передают свой color */
+const TILE_COLORS = {
+  "lazy-music": "#d9b34a",
+  "encounter-mechanics": "#ff6a1f",
+  "burn-effect-forge": "#e2552f",
+  "burn-living-map": "#2fb7c4",
+  "comic-sounds": "#f2d02c",
+  paracuiz: "#a678d8"
+};
+
+const COLOR_RE = /^#[0-9a-f]{3,8}$/i;
 
 /** Реестр плиток в памяти: moduleId -> tile */
 const tiles = new Map();
@@ -34,7 +57,7 @@ const tiles = new Map();
  * с тем же moduleId (повторная регистрация = обновление).
  */
 function registerTile(data = {}) {
-  const { moduleId, title, icon, onClick, order, gmOnly } = data;
+  const { moduleId, title, icon, onClick, order, gmOnly, color } = data;
   if (typeof moduleId !== "string" || !moduleId.length) {
     console.warn(`${MODULE_ID} | hubRegisterTile: пропущена регистрация без moduleId`, data);
     return;
@@ -49,7 +72,9 @@ function registerTile(data = {}) {
     icon: icon || DEFAULT_ICON,
     onClick,
     order: Number.isFinite(order) ? order : 100,
-    gmOnly: !!gmOnly // плитка только для ГМ; игрокам не показывается
+    gmOnly: !!gmOnly, // плитка только для ГМ; игрокам не показывается
+    group: typeof data.group === "string" && data.group ? data.group : (GROUPS[moduleId.split("-")[0]] ? moduleId.split("-")[0] : null),
+    color: typeof color === "string" && COLOR_RE.test(color) ? color : null
   });
   BurnHubApp.refresh(); // если окно открыто — перерисовать
   requestControlsRebuild(); // пересобрать группу 🔥 Burn (см. ниже)
@@ -99,6 +124,35 @@ export function getVisibleTilesSorted() {
     );
 }
 
+/**
+ * Видимые плитки, разложенные по разделам: сначала разделы в порядке первой
+ * их плитки, затем плитки без раздела. Внутри раздела — пользовательский порядок.
+ */
+export function getVisibleSections() {
+  const sections = new Map();
+  const loose = [];
+  for (const tile of getVisibleTilesSorted()) {
+    if (!tile.group) {
+      loose.push({ ...tile, color: tile.color || TILE_COLORS[tile.moduleId] || DEFAULT_COLOR });
+      continue;
+    }
+    if (!sections.has(tile.group)) {
+      const known = GROUPS[tile.group];
+      sections.set(tile.group, {
+        id: tile.group,
+        title: known?.title ?? tile.group,
+        color: known?.color ?? tile.color ?? DEFAULT_COLOR,
+        tiles: []
+      });
+    }
+    const section = sections.get(tile.group);
+    section.tiles.push({ ...tile, color: section.color });
+  }
+  const result = [...sections.values()];
+  if (loose.length) result.push({ id: null, title: null, tiles: loose });
+  return result;
+}
+
 export function getSetting(key) {
   return game.settings.get(MODULE_ID, key);
 }
@@ -126,15 +180,6 @@ Hooks.once("init", () => {
     type: Array,
     default: []
   });
-  game.settings.register(MODULE_ID, SETTING_DEMO, {
-    name: `${MODULE_ID}.Settings.Demo.Name`,
-    hint: `${MODULE_ID}.Settings.Demo.Hint`,
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: true,
-    onChange: () => window.location.reload()
-  });
 });
 
 Hooks.once("ready", () => {
@@ -142,7 +187,6 @@ Hooks.once("ready", () => {
   const mod = game.modules.get(MODULE_ID);
   if (mod) mod.api = { registerTile, open: () => BurnHubApp.open() };
 
-  if (getSetting(SETTING_DEMO)) registerDemoTiles();
   console.log(`${MODULE_ID} | готов, зарегистрировано плиток: ${tiles.size}`);
 });
 
@@ -205,47 +249,3 @@ Hooks.on("getSceneControlButtons", (controls) => {
     tools
   };
 });
-
-/* ------------------------------ Тестовые плитки --------------------------- */
-
-/**
- * Демо-данные, чтобы видеть сетку до того, как реальные модули начнут
- * регистрироваться. Отключаются в настройках модуля.
- */
-function registerDemoTiles() {
-  registerTile({
-    moduleId: "burnhub-demo-roll",
-    title: "Бросок d20",
-    icon: "icons/svg/d20-highlight.svg",
-    order: 0,
-    onClick: () => new Roll("1d20").toMessage({ flavor: "BurnHub demo" })
-  });
-  registerTile({
-    moduleId: "burnhub-demo-pause",
-    title: "Пауза",
-    icon: "fa-solid fa-pause",
-    order: 1,
-    gmOnly: true,
-    onClick: () => game.togglePause(!game.paused, { broadcast: true })
-  });
-  registerTile({
-    moduleId: "burnhub-demo-notify",
-    title: "Уведомление",
-    icon: "fa-solid fa-bell",
-    order: 2,
-    onClick: () => ui.notifications.info("BurnHub: плитка работает!")
-  });
-  registerTile({
-    moduleId: "burnhub-demo-scene",
-    title: "Тёмная сцена",
-    icon: "fa-solid fa-moon",
-    order: 3,
-    gmOnly: true,
-    onClick: () => {
-      const scene = game.scenes.active;
-      if (!scene) return ui.notifications.warn("Нет активной сцены");
-      const dark = scene.environment?.darknessLevel ?? scene.darkness ?? 0;
-      scene.update({ "environment.darknessLevel": dark > 0.5 ? 0 : 1 });
-    }
-  });
-}

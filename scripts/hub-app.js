@@ -12,6 +12,7 @@ import {
   SETTING_HIDDEN,
   getTiles,
   getVisibleTilesSorted,
+  getVisibleSections,
   getSetting,
   setSetting
 } from "./hub.js";
@@ -31,7 +32,7 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
       resizable: true
     },
     position: {
-      width: 460,
+      width: 540,
       height: "auto"
     },
     actions: {
@@ -73,8 +74,10 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
     const hidden = new Set(getSetting(SETTING_HIDDEN));
     // Иконка может быть путём к картинке или классом Font Awesome
     const decorate = (t) => ({ ...t, isFontIcon: /(^|\s)fa-/.test(t.icon) });
+    const sections = getVisibleSections().map((s) => ({ ...s, tiles: s.tiles.map(decorate) }));
     return {
-      tiles: this.#sortedVisibleTiles().map(decorate),
+      sections,
+      hasTiles: sections.length > 0,
       hiddenTiles: getTiles().filter((t) => hidden.has(t.moduleId)).map(decorate)
     };
   }

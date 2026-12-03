@@ -1,8 +1,6 @@
 {
   "burnhub.Controls.Open": "Открыть BurnHub",
   "burnhub.App.Title": "BurnHub",
-  "burnhub.App.Empty": "Пока ни одной плитки. Модули регистрируют их через хук «hubRegisterTile» — или включите тестовые плитки в настройках BurnHub.",
-  "burnhub.App.Hidden": "Скрытые плитки",
-  "burnhub.Settings.Demo.Name": "Тестовые плитки",
-  "burnhub.Settings.Demo.Hint": "Показывать демонстрационные плитки (бросок d20, пауза и т.п.), пока реальные модули не зарегистрировались. Смена настройки перезагружает страницу."
+  "burnhub.App.Empty": "Пока ни одной плитки. Модули регистрируют их через хук «hubRegisterTile».",
+  "burnhub.App.Hidden": "Скрытые плитки"
 }

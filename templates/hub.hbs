@@ -1,27 +1,38 @@
 {{!-- Единственный корневой элемент — требование ApplicationV2 parts --}}
 <div class="burnhub-body">
 
-  {{#if tiles.length}}
+  {{#if hasTiles}}
+  {{#each sections}}
+  {{#if this.title}}
+  <h3 class="burnhub-section-title" style="--c: {{this.color}}">{{this.title}}<span></span></h3>
+  {{else}}
+  {{#unless @first}}<hr class="burnhub-sep">{{/unless}}
+  {{/if}}
   <div class="burnhub-grid">
-    {{#each tiles}}
+    {{#each this.tiles}}
     <div class="burnhub-tile"
+         style="--c: {{this.color}}"
          draggable="true"
          data-module-id="{{this.moduleId}}"
          data-action="tileClick"
          data-tooltip="{{this.title}}">
+      <span class="burnhub-badge">
+        {{#if this.isFontIcon}}
+        <i class="{{this.icon}}"></i>
+        {{else}}
+        <img src="{{this.icon}}" alt="" draggable="false">
+        {{/if}}
+      </span>
+      <span class="burnhub-title">{{this.title}}</span>
+      <i class="fa-solid fa-chevron-right burnhub-go"></i>
       <button type="button" class="burnhub-hide" data-action="tileHide"
               data-tooltip="Скрыть плитку">
         <i class="fa-solid fa-eye-slash"></i>
       </button>
-      {{#if this.isFontIcon}}
-      <i class="burnhub-icon burnhub-icon-font {{this.icon}}"></i>
-      {{else}}
-      <img class="burnhub-icon" src="{{this.icon}}" alt="" draggable="false">
-      {{/if}}
-      <span class="burnhub-title">{{this.title}}</span>
     </div>
     {{/each}}
   </div>
+  {{/each}}
   {{else}}
   <div class="burnhub-empty">
     <i class="fa-solid fa-fire"></i>

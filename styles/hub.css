@@ -26,10 +26,19 @@ i.burnhub-control-icon {
   background: url("../icons/burnhub.svg") center / contain no-repeat;
 }
 
+@font-face {
+  font-family: "BurnHub Alegreya";
+  src: url("../fonts/Alegreya.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+/* Окно всегда тёмное — и в светлой теме Foundry, поэтому цвета заданы явно */
 .burnhub .window-content {
   padding: 0;
-  background: var(--color-cool-5, #1b1d24);
-  color: var(--color-text-primary, #c9c7c0);
+  overflow-y: auto;
+  background: #0b0a13;
+  color: #efe6d8;
 }
 
 .burnhub-body {
@@ -39,94 +48,132 @@ i.burnhub-control-icon {
   padding: 12px;
 }
 
+/* ------------------------------ Разделы --------------------------------- */
+
+.burnhub-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  border: none;
+  font: 700 17px/1.2 "BurnHub Alegreya", serif;
+  color: var(--c);
+}
+
+.burnhub-section-title span {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--c), transparent);
+}
+
+.burnhub-sep {
+  margin: 6px 0 2px;
+  border: none;
+  height: 1px;
+  background: #2c2634;
+}
+
 /* ------------------------------- Сетка ---------------------------------- */
 
 .burnhub-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 
 .burnhub-tile {
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  aspect-ratio: 1;
-  padding: 8px;
-  border: 1px solid var(--color-cool-4, #3a3d47);
+  gap: 12px;
+  height: 54px;
+  padding-right: 12px;
+  overflow: hidden;
+  border: 1px solid #302831;
   border-radius: 8px;
-  background: var(--color-cool-5-50, rgba(40, 43, 52, 0.6));
+  background: #17141f;
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
 }
 
 .burnhub-tile:hover {
-  border-color: var(--color-warm-2, #d9946c);
-  background: var(--color-cool-4, #2f3340);
-  box-shadow: 0 0 8px var(--color-shadow-primary, rgba(217, 148, 108, 0.35));
+  border-color: color-mix(in oklab, var(--c) 60%, #302831);
+  background: #1d1927;
   transform: translateY(-1px);
 }
 
 .burnhub-tile:active {
-  transform: translateY(0) scale(0.97);
+  transform: translateY(0) scale(0.98);
 }
 
-.burnhub-icon {
-  width: 40px;
-  height: 40px;
+/* Цветной квадрат со значком: цвет темнеет сам в себя, без серой грязи */
+.burnhub-badge {
+  flex: none;
+  align-self: stretch;
+  width: 54px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 20px;
+  background: linear-gradient(160deg,
+    color-mix(in oklab, var(--c) 92%, #000),
+    color-mix(in oklab, var(--c) 50%, #000));
+  pointer-events: none;
+}
+
+.burnhub-badge img {
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   border: none;
-  pointer-events: none;
-  /* белые core-иконки (icons/svg) видны на тёмном фоне как есть */
-}
-
-.burnhub-icon-font {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 30px;
-  color: var(--color-text-primary, #c9c7c0);
 }
 
 .burnhub-title {
-  max-width: 100%;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font-size: var(--font-size-12, 12px);
-  line-height: 1.2;
-  text-align: center;
+  white-space: nowrap;
+  font: 700 15px/1.2 "BurnHub Alegreya", serif;
   pointer-events: none;
 }
 
-/* Кнопка «скрыть» — появляется при наведении на плитку */
+.burnhub-go {
+  flex: none;
+  font-size: 11px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Кнопка «скрыть» — на месте стрелки при наведении */
 
 .burnhub-hide {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
+  top: 50%;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  margin-top: -12px;
   padding: 0;
   display: none;
   align-items: center;
   justify-content: center;
   border: none;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--color-text-secondary, #999);
+  background: #0b0a13;
+  color: #9a93a8;
   font-size: 11px;
   line-height: 1;
 }
 
 .burnhub-tile:hover .burnhub-hide {
   display: flex;
+}
+
+.burnhub-tile:hover .burnhub-go {
+  visibility: hidden;
 }
 
 .burnhub-hide:hover {
@@ -141,7 +188,7 @@ i.burnhub-control-icon {
 }
 
 .burnhub-tile.burnhub-drop-target {
-  border-color: var(--color-warm-1, #ee9b3a);
+  border-color: var(--c);
   border-style: dashed;
 }
 
@@ -153,7 +200,7 @@ i.burnhub-control-icon {
   align-items: center;
   gap: 8px;
   padding: 32px 16px;
-  color: var(--color-text-secondary, #7a7971);
+  color: #8f889c;
   text-align: center;
 }
 
@@ -165,14 +212,14 @@ i.burnhub-control-icon {
 /* --------------------------- Скрытые плитки ----------------------------- */
 
 .burnhub-hidden {
-  border-top: 1px solid var(--color-cool-4, #3a3d47);
+  border-top: 1px solid #2c2634;
   padding-top: 6px;
   font-size: var(--font-size-12, 12px);
 }
 
 .burnhub-hidden summary {
   cursor: pointer;
-  color: var(--color-text-secondary, #7a7971);
+  color: #8f889c;
 }
 
 .burnhub-hidden ul {
@@ -195,7 +242,7 @@ i.burnhub-control-icon {
 
 .burnhub-hidden li:hover {
   opacity: 1;
-  background: var(--color-cool-4, #2f3340);
+  background: #1d1927;
 }
 
 .burnhub-hidden li img,
@@ -220,7 +267,7 @@ i.burnhub-control-icon {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--color-text-secondary, #999);
+  color: #9a93a8;
   font-size: 12px;
   line-height: 1;
 }
