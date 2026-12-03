@@ -26,7 +26,7 @@
       <span class="burnhub-title">{{this.title}}</span>
       <i class="fa-solid fa-chevron-right burnhub-go"></i>
       <button type="button" class="burnhub-hide" data-action="tileHide"
-              data-tooltip="Скрыть плитку">
+              data-tooltip="{{localize 'burnhub.App.HideTile'}}">
         <i class="fa-solid fa-eye-slash"></i>
       </button>
     </div>
@@ -52,7 +52,7 @@
         <img src="{{this.icon}}" alt="">
         {{/if}}
         <span>{{this.title}}</span>
-        <button type="button" data-action="tileShow" data-tooltip="Вернуть плитку">
+        <button type="button" data-action="tileShow" data-tooltip="{{localize 'burnhub.App.ShowTile'}}">
           <i class="fa-solid fa-eye"></i>
         </button>
       </li>

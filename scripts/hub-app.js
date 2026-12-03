@@ -7,12 +7,11 @@
  */
 
 import {
-  MODULE_ID,
-  SETTING_ORDER,
   SETTING_HIDDEN,
   getTiles,
-  getVisibleTilesSorted,
   getVisibleSections,
+  moveTile,
+  runTile,
   getSetting,
   setSetting
 } from "./hub.js";
@@ -65,11 +64,6 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* ------------------------------- Данные -------------------------------- */
 
-  /** Видимые плитки в пользовательском порядке (общая логика в hub.js). */
-  #sortedVisibleTiles() {
-    return getVisibleTilesSorted();
-  }
-
   async _prepareContext(_options) {
     const hidden = new Set(getSetting(SETTING_HIDDEN));
     // Иконка может быть путём к картинке или классом Font Awesome
@@ -88,13 +82,7 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onTileClick(_event, target) {
     const moduleId = target.dataset.moduleId;
     const tile = getTiles().find((t) => t.moduleId === moduleId);
-    if (!tile) return;
-    try {
-      tile.onClick();
-    } catch (err) {
-      console.error(`${MODULE_ID} | ошибка в onClick плитки "${moduleId}"`, err);
-      ui.notifications.error(`BurnHub: плитка «${tile.title}» упала с ошибкой (см. консоль)`);
-    }
+    if (tile) runTile(tile);
   }
 
   static async #onTileHide(event, target) {
@@ -155,15 +143,7 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#draggedId = null;
     if (!draggedId || draggedId === targetId) return;
 
-    // Новый порядок: берём текущий видимый ряд и вставляем перетащенную
-    // плитку на место целевой.
-    const ids = this.#sortedVisibleTiles().map((t) => t.moduleId);
-    const from = ids.indexOf(draggedId);
-    const to = ids.indexOf(targetId);
-    if (from < 0 || to < 0) return;
-    ids.splice(to, 0, ...ids.splice(from, 1));
-
-    await setSetting(SETTING_ORDER, ids);
+    await moveTile(draggedId, targetId);
     this.render();
   }
 

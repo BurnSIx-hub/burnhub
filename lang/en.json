@@ -2,5 +2,8 @@
   "burnhub.Controls.Open": "Open BurnHub",
   "burnhub.App.Title": "BurnHub",
   "burnhub.App.Empty": "No tiles yet. Modules register them via the \"hubRegisterTile\" hook.",
-  "burnhub.App.Hidden": "Hidden tiles"
+  "burnhub.App.Hidden": "Hidden tiles",
+  "burnhub.App.HideTile": "Hide tile",
+  "burnhub.App.ShowTile": "Show tile",
+  "burnhub.App.TileError": "BurnHub: the \"{title}\" tile failed (see console)"
 }

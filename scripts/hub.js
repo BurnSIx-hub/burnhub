@@ -97,6 +97,39 @@ function requestControlsRebuild() {
   }, 0);
 }
 
+/**
+ * Запуск плитки. Ошибка в onClick — и обычная, и в async-колбэке —
+ * не роняет хаб, а показывается уведомлением.
+ */
+export function runTile(tile) {
+  const fail = (err) => {
+    console.error(`${MODULE_ID} | ошибка в onClick плитки "${tile.moduleId}"`, err);
+    ui.notifications.error(game.i18n.format("burnhub.App.TileError", { title: tile.title }));
+  };
+  try {
+    const result = tile.onClick();
+    if (typeof result?.then === "function") result.then(null, fail);
+  } catch (err) {
+    fail(err);
+  }
+}
+
+/**
+ * Переставить плитку draggedId на место targetId. Работает по полному
+ * сохранённому порядку, поэтому скрытые и чужие (gmOnly) плитки не теряют места.
+ */
+export async function moveTile(draggedId, targetId) {
+  const visible = getVisibleTilesSorted().map((t) => t.moduleId);
+  const ids = [...new Set([...getSetting(SETTING_ORDER), ...visible])];
+  const from = ids.indexOf(draggedId);
+  const to = ids.indexOf(targetId);
+  if (from < 0 || to < 0 || from === to) return;
+  ids.splice(from, 1);
+  // Как и раньше: тянем вниз — встаёт после цели, вверх — перед ней
+  ids.splice(ids.indexOf(targetId) + (from < to ? 1 : 0), 0, draggedId);
+  await setSetting(SETTING_ORDER, ids);
+}
+
 /** Все зарегистрированные плитки (для приложения) */
 export function getTiles() {
   return [...tiles.values()];
@@ -172,13 +205,15 @@ Hooks.once("init", () => {
     scope: "client",
     config: false,
     type: Array,
-    default: []
+    default: [],
+    onChange: requestControlsRebuild // порядок в группе 🔥 Burn тоже меняется
   });
   game.settings.register(MODULE_ID, SETTING_HIDDEN, {
     scope: "client",
     config: false,
     type: Array,
-    default: []
+    default: [],
+    onChange: requestControlsRebuild // скрытая плитка уходит и из группы 🔥 Burn
   });
 });
 
@@ -198,7 +233,6 @@ Hooks.once("ready", () => {
 Hooks.on("getSceneControlButtons", (controls) => {
   // Группа видна всем: у каждого пользователя в ней свой набор кнопок
   // (gmOnly-плитки игрокам не показываются).
-  if (Array.isArray(controls)) return; // v12 не поддерживаем группой
 
   const tools = {};
   let n = 0;
@@ -221,14 +255,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
     // Иконка инструмента — только CSS-класс; для плиток с иконкой-картинкой
     // ставим нашу SVG-плитку как заглушку.
     const isFontIcon = /(^|\s)fa-/.test(tile.icon);
-    const run = () => {
-      try {
-        tile.onClick();
-      } catch (err) {
-        console.error(`${MODULE_ID} | ошибка в onClick плитки "${tile.moduleId}"`, err);
-        ui.notifications.error(`BurnHub: плитка «${tile.title}» упала с ошибкой (см. консоль)`);
-      }
-    };
+    const run = () => runTile(tile);
     tools[tile.moduleId] = {
       name: tile.moduleId,
       title: tile.title,
