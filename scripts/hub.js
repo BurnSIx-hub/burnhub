@@ -77,24 +77,6 @@ function registerTile(data = {}) {
     color: typeof color === "string" && COLOR_RE.test(color) ? color : null
   });
   BurnHubApp.refresh(); // если окно открыто — перерисовать
-  requestControlsRebuild(); // пересобрать группу 🔥 Burn (см. ниже)
-}
-
-/**
- * Пересобрать группу «🔥 Burn» в Scene Controls.
- * Важно: getSceneControlButtons вызывается только при render({ reset: true })
- * (обычный render() группу НЕ перестраивает). Плитки регистрируются в ready
- * разных модулей — уже после первого рендера панели, поэтому нужен reset.
- * Дебаунс: за один тик регистрируется много плиток — перестраиваем один раз.
- */
-let _rebuildTimer = null;
-function requestControlsRebuild() {
-  clearTimeout(_rebuildTimer);
-  // setTimeout(0): сработает после того, как все модули отработают свой ready
-  // (к этому моменту game.ready уже true), и перестроит группу один раз.
-  _rebuildTimer = setTimeout(() => {
-    if (game.ready) ui.controls?.render({ reset: true });
-  }, 0);
 }
 
 /**
@@ -136,8 +118,7 @@ export function getTiles() {
 }
 
 /**
- * Видимые плитки в пользовательском порядке (общая логика для окна хаба
- * и группы 🔥 Burn в Scene Controls): сначала по сохранённому tileOrder,
+ * Видимые плитки в пользовательском порядке: сначала по сохранённому tileOrder,
  * незнакомые — в конец по своему order, затем по алфавиту.
  */
 export function getVisibleTilesSorted() {
@@ -205,15 +186,13 @@ Hooks.once("init", () => {
     scope: "client",
     config: false,
     type: Array,
-    default: [],
-    onChange: requestControlsRebuild // порядок в группе 🔥 Burn тоже меняется
+    default: []
   });
   game.settings.register(MODULE_ID, SETTING_HIDDEN, {
     scope: "client",
     config: false,
     type: Array,
-    default: [],
-    onChange: requestControlsRebuild // скрытая плитка уходит и из группы 🔥 Burn
+    default: []
   });
 });
 
@@ -227,52 +206,48 @@ Hooks.once("ready", () => {
 
 /* ----------------------------- Scene Controls ----------------------------- */
 
-// Собственная группа «🔥 Burn» в левой колонке (как у Epic Loading Screens):
-// первый инструмент — окно хаба, дальше — по кнопке на каждую видимую плитку
-// реестра. Что зарегистрировано в хабе, то и в папке — без хардкода.
+// Одна иконка хаба в левой колонке: клик сразу открывает окно, без
+// подраздела с кнопками. Группа слоёв в Foundry кнопкой быть не умеет,
+// поэтому группа «burn» регистрируется ради иконки, а её клик
+// перехватывается в renderSceneControls (см. ниже). Плитки живут только
+// в окне хаба; без BurnHub модули ставят свои кнопки сами.
 Hooks.on("getSceneControlButtons", (controls) => {
-  // Группа видна всем: у каждого пользователя в ней свой набор кнопок
-  // (gmOnly-плитки игрокам не показываются).
-
-  const tools = {};
-  let n = 0;
-
-  tools[MODULE_ID] = {
-    name: MODULE_ID,
-    title: `${MODULE_ID}.Controls.Open`,
-    icon: "burnhub-control-icon", // кастомная SVG-плитка, см. styles/hub.css
-    button: true,
-    visible: true,
-    order: n++,
-    // ТОЛЬКО onChange: в v13/v14 задание и onChange, и onClick заставляет
-    // Foundry дёрнуть колбэк ДВАЖДЫ за клик (onClick — deprecated-шим). Для
-    // окон это безвредно, но плитки-тумблеры (comic-sounds) от двойного
-    // вызова открывались и тут же закрывались.
-    onChange: () => BurnHubApp.open()
-  };
-
-  for (const tile of getVisibleTilesSorted()) {
-    // Иконка инструмента — только CSS-класс; для плиток с иконкой-картинкой
-    // ставим нашу SVG-плитку как заглушку.
-    const isFontIcon = /(^|\s)fa-/.test(tile.icon);
-    const run = () => runTile(tile);
-    tools[tile.moduleId] = {
-      name: tile.moduleId,
-      title: tile.title,
-      icon: isFontIcon ? tile.icon : "burnhub-control-icon",
-      button: true,
-      visible: true,
-      order: n++,
-      onChange: run // только onChange — иначе двойной вызов за клик (см. выше)
-    };
-  }
-
   controls.burn = {
     name: "burn",
-    title: "🔥 Burn",
-    icon: "burnhub-control-icon",
+    title: `${MODULE_ID}.Controls.Open`,
+    icon: "burnhub-control-icon", // кастомная SVG-плитка, см. styles/hub.css
     order: 90,
     visible: true,
-    tools
+    // Группе нужен хотя бы один инструмент; на экран он не попадает,
+    // потому что группу никто не активирует.
+    tools: {
+      [MODULE_ID]: {
+        name: MODULE_ID,
+        title: `${MODULE_ID}.Controls.Open`,
+        icon: "burnhub-control-icon",
+        button: true,
+        visible: true,
+        order: 0,
+        // ТОЛЬКО onChange: onClick в v13/v14 — deprecated-шим, с ним колбэк
+        // зовётся дважды за клик.
+        onChange: () => BurnHubApp.open()
+      }
+    }
   };
+});
+
+Hooks.on("renderSceneControls", (_app, element) => {
+  const root = element instanceof HTMLElement ? element : element?.[0];
+  const button = root?.querySelector('button.layer[data-control="burn"]');
+  if (!button || button.dataset.burnhub) return;
+  // Без data-action Foundry не переключает слой — клик достаётся только нам
+  button.removeAttribute("data-action");
+  button.removeAttribute("aria-controls");
+  button.setAttribute("role", "button");
+  button.dataset.burnhub = "1";
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    BurnHubApp.open();
+  });
 });
