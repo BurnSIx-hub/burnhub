@@ -1,29 +1,20 @@
 /* BurnHub — тёмная тема, консистентная с UI Foundry v13+ */
 
-/* ------------------------- Иконка модуля (SVG-плитка) -------------------- */
-/* Класс вешается вместо Font Awesome. В v13/v14 Scene Controls кладут его на
-   сам <button class="control ui-control tool icon ...">, а ядро задаёт фон
-   кнопки шорткатом `background:` (в т.ч. на :hover) — поэтому наши правила
-   должны бить те же селекторы по специфичности и задавать только
-   background-image, не трогая цвет фона кнопки. */
+/* ----------------------------- Иконка модуля ----------------------------- */
+/* Класс вешается вместо Font Awesome: в Scene Controls — на сам <button>,
+   в заголовке окна — на <i>. Силуэт красится в currentColor через маску,
+   поэтому покой, наведение и обе темы Foundry берёт на себя ядро. */
 
-button.burnhub-control-icon,
-button.burnhub-control-icon:hover,
-button.burnhub-control-icon:focus,
-button.burnhub-control-icon[aria-pressed="true"] {
-  background-image: url("../icons/burnhub.svg");
-  background-size: 72% 72%;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-/* Заголовок окна AppV2 — там класс на <i> */
-i.burnhub-control-icon {
+.burnhub-control-icon::before {
+  content: "";
   display: inline-block;
+  flex: none; /* поля кнопки иначе сжимают значок */
   width: 1.1em;
   height: 1.1em;
   vertical-align: -0.15em;
-  background: url("../icons/burnhub.svg") center / contain no-repeat;
+  background: currentColor;
+  -webkit-mask: url("../icons/hub.svg") center / contain no-repeat;
+  mask: url("../icons/hub.svg") center / contain no-repeat;
 }
 
 @font-face {

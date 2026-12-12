@@ -27,7 +27,7 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["burnhub"],
     window: {
       title: "burnhub.App.Title",
-      icon: "burnhub-control-icon", // кастомная SVG-плитка, см. styles/hub.css
+      icon: "burnhub-control-icon", // свой силуэт, см. styles/hub.css
       resizable: true
     },
     position: {
