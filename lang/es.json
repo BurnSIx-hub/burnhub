@@ -1,0 +1,9 @@
+{
+  "burnhub.Controls.Open": "Abrir BurnHub",
+  "burnhub.App.Title": "BurnHub",
+  "burnhub.App.Empty": "Aún no hay losetas. Aparecerán cuando actives módulos que las añadan.",
+  "burnhub.App.Hidden": "Losetas ocultas",
+  "burnhub.App.HideTile": "Ocultar loseta",
+  "burnhub.App.ShowTile": "Mostrar loseta",
+  "burnhub.App.TileError": "BurnHub: no se pudo abrir «{title}». Mira la consola para más detalles."
+}
