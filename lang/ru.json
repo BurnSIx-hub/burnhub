@@ -1,9 +1,9 @@
 {
   "burnhub.Controls.Open": "Открыть BurnHub",
   "burnhub.App.Title": "BurnHub",
-  "burnhub.App.Empty": "Пока ни одной плитки. Модули регистрируют их через хук «hubRegisterTile».",
+  "burnhub.App.Empty": "Здесь пока пусто. Плитки появятся, когда вы включите модули, которые их добавляют.",
   "burnhub.App.Hidden": "Скрытые плитки",
   "burnhub.App.HideTile": "Скрыть плитку",
   "burnhub.App.ShowTile": "Вернуть плитку",
-  "burnhub.App.TileError": "BurnHub: плитка «{title}» упала с ошибкой (см. консоль)"
+  "burnhub.App.TileError": "BurnHub: не удалось открыть «{title}». Подробности в консоли."
 }
