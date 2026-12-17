@@ -72,7 +72,10 @@ export class BurnHubApp extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       sections,
       hasTiles: sections.length > 0,
-      hiddenTiles: getTiles().filter((t) => hidden.has(t.moduleId)).map(decorate)
+      // gmOnly и здесь: скрытое хранится в браузере и общее для всех его пользователей
+      hiddenTiles: getTiles()
+        .filter((t) => hidden.has(t.moduleId) && (!t.gmOnly || game.user.isGM))
+        .map(decorate)
     };
   }
 

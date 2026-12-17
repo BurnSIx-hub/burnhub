@@ -24,7 +24,7 @@ import { BurnHubApp } from "./hub-app.js";
 
 export const MODULE_ID = "burnhub";
 
-/** Настройки (все per-user, scope "client") */
+/** Настройки scope "client": хранятся в браузере, общие для всех, кто входит с него */
 export const SETTING_ORDER = "tileOrder";    // string[] — порядок moduleId, заданный пользователем
 export const SETTING_HIDDEN = "hiddenTiles"; // string[] — скрытые moduleId
 
@@ -68,12 +68,12 @@ function registerTile(data = {}) {
   }
   tiles.set(moduleId, {
     moduleId,
-    title: title || moduleId,
+    title: title == null || title === "" ? moduleId : String(title),
     icon: icon || DEFAULT_ICON,
     onClick,
     order: Number.isFinite(order) ? order : 100,
     gmOnly: !!gmOnly, // плитка только для ГМ; игрокам не показывается
-    group: typeof data.group === "string" && data.group ? data.group : (GROUPS[moduleId.split("-")[0]] ? moduleId.split("-")[0] : null),
+    group: typeof data.group === "string" && data.group ? data.group : (Object.hasOwn(GROUPS, moduleId.split("-")[0]) ? moduleId.split("-")[0] : null),
     color: typeof color === "string" && COLOR_RE.test(color) ? color : null
   });
   BurnHubApp.refresh(); // если окно открыто — перерисовать
@@ -86,7 +86,7 @@ function registerTile(data = {}) {
 export function runTile(tile) {
   const fail = (err) => {
     console.error(`${MODULE_ID} | ошибка в onClick плитки "${tile.moduleId}"`, err);
-    ui.notifications.error(game.i18n.format("burnhub.App.TileError", { title: tile.title }));
+    ui.notifications.error(game.i18n.format("burnhub.App.TileError", { title: foundry.utils.escapeHTML(tile.title) }));
   };
   try {
     const result = tile.onClick();
@@ -151,7 +151,7 @@ export function getVisibleSections() {
       continue;
     }
     if (!sections.has(tile.group)) {
-      const known = GROUPS[tile.group];
+      const known = Object.hasOwn(GROUPS, tile.group) ? GROUPS[tile.group] : null;
       sections.set(tile.group, {
         id: tile.group,
         title: known?.title ?? tile.group,
