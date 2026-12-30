@@ -9,7 +9,7 @@
   "description": "Центральный хаб в стиле Stream Deck: сетка плиток для быстрого доступа к кастомным модулям. Модули регистрируют свои плитки через Hooks.callAll(\"hubRegisterTile\", {...}) — хаб ничего не хардкодит.",
   "authors": [
     {
-      "name": "Vyazn & Claude"
+      "name": "Burn Six & Claude"
     }
   ],
   "url": "https://github.com/BurnSIx-hub/burnhub",
